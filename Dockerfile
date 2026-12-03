@@ -4,6 +4,8 @@ ARG IMAGEBASE=frommakefile
 #
 FROM ${IMAGEBASE}
 #
+ARG TARGETPLATFORM
+#
 RUN set -xe \
     && apk add -Uu --purge --no-cache \
         curl \
@@ -23,7 +25,13 @@ RUN set -xe \
             --no-fund \
             --no-update-notifier \
             npm@latest \
-            pnpm@latest \
+            $(case ${TARGETPLATFORM} in \
+                # pnpm 12.x switched to binary, incompatible with musl
+                # except for x86_64 and aarch64, so only updated for
+                "linux/amd64" | \
+                "linux/arm64" | "linux/arm/v8" ) \
+                    echo "pnpm@latest";; \
+            esac) \
             yarn@latest \
             # corepack@latest \
         ; \
